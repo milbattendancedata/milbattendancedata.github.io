@@ -127,7 +127,7 @@ function rankIn(id, y) {
   return i < 0 ? null : { r: i + 1, n: list.length };
 }
 function optionsFor(lv) {
-  var o = [{ v: 'level:' + lv, t: 'All ' + lv, g: 'Level' }];
+  var o = [{ v: 'level:' + lv, t: 'All ' + lv, g: 'Class' }];
   Object.keys(D.leagues).filter(function (id) { return D.leagues[id].lv === lv; })
     .sort(function (a, b) { return D.leagues[a].n.localeCompare(D.leagues[b].n); })
     .forEach(function (id) { o.push({ v: 'league:' + id, t: D.leagues[id].n, g: 'Leagues' }); });
@@ -292,8 +292,8 @@ function setQ(patch, rerender) {
   if (rerender !== false) render(true);
 }
 var PAGES = [
-  { p: '/', t: 'Trends', s: 'by level, league, team' },
-  { p: '/compare', t: 'Compare', s: 'team · league · level' },
+  { p: '/', t: 'Trends', s: 'by class, league, team' },
+  { p: '/compare', t: 'Compare', s: 'team · league · class' },
   { p: '/wins', t: 'Attendance vs wins', s: '' },
   { p: '/breakdown', t: 'Day of week & month', s: '' },
   { p: '/map', t: 'Ballpark map', s: 'coming next' },
@@ -342,13 +342,13 @@ function bestDay(a) {
 }
 
 
-// "Whole level / League / Team" + a pick list, so the choice is visible instead of hidden in one long dropdown
+// "Whole class / League / Team" + a pick list, so the choice is visible instead of hidden in one long dropdown
 function groupOptions(lv, kind) { return optionsFor(lv).filter(function (o) { return o.v.split(':')[0] === kind; }); }
 function groupRows(panel, lv, e, extra) {
-  var kind = e.k, kinds = [{ v: 'level', t: 'Whole level' }, { v: 'league', t: 'League' }, { v: 'team', t: 'Team' }];
+  var kind = e.k, kinds = [{ v: 'level', t: 'Whole class' }, { v: 'league', t: 'League' }, { v: 'team', t: 'Team' }];
   panel.append(row('Show', seg(kinds, kind, function (v) {
     var o = groupOptions(lv, v)[0]; setQ({ e: o ? o.v : 'level:' + lv });
-  }, 'Whole level, league or team')));
+  }, 'Whole class, league or team')));
   if (kind !== 'level') {
     var opts = groupOptions(lv, kind), cur = entKey(e);
     var kids = [selectEl(opts, cur, function (v) { setQ({ e: v }); }, kind === 'league' ? 'League' : 'Team')];
@@ -370,7 +370,7 @@ function pageHome(q) {
   var panel = el('div', { class: 'panel' });
   panel.append(row('View', seg([{ v: 'grid', t: 'All teams' }, { v: 'trend', t: 'Trend' }], view, function (v) { setQ({ v: v }); }, 'View')));
   panel.append(row('Period', seg([{ v: 'all', t: 'All ' + D.meta.seasons.length + ' seasons' }, { v: '3', t: 'Last 3' }], per, function (v) { setQ({ p: v === 'all' ? '' : v }); }, 'Period')));
-  panel.append(row('Level', seg(D.meta.levels.map(function (l) { return { v: l, t: l }; }), lv, function (v) { setQ({ lv: v, e: '' }); }, 'Level')));
+  panel.append(row('Class', seg(D.meta.levels.map(function (l) { return { v: l, t: l }; }), lv, function (v) { setQ({ lv: v, e: '' }); }, 'Class')));
   if (view === 'trend') {
     groupRows(panel, lv, e, function (gopts, cur) {
       var idx = gopts.findIndex(function (o) { return o.v === cur; });
@@ -435,7 +435,7 @@ function pageHome(q) {
 
   var o2 = el('div', { class: 'opts' });
   if (m !== 'total') o2.append(chk('Min–max', showBand, function (v) { store.set('band', v ? '1' : '0'); render(true); }));
-  if (e.k !== 'level') o2.append(chk('Level average', showAvg, function (v) { store.set('lvavg', v ? '1' : '0'); render(true); }));
+  if (e.k !== 'level') o2.append(chk('Class average', showAvg, function (v) { store.set('lvavg', v ? '1' : '0'); render(true); }));
   o2.append(el('button', { class: 'btn', type: 'button', onclick: function () { saveImage(chart.svg, entName(e) + ' · attendance', (m === 'total' ? 'Season total' : 'Average per game') + ', ' + Y[0] + '–' + Y[Y.length - 1], 'milb-' + slugify(entName(e))); } }, 'Save image'));
   root.append(o2);
   if (band) root.append(el('p', { class: 'note' }, 'The shaded band runs from the lowest to the highest single-game crowd in each season. A longer band means bigger swings between games. Very tall bands are cut off at the top; tap a season to see the exact biggest crowd.'));
@@ -473,7 +473,7 @@ function detailSections(e, Y, lv, all) {
   var refA = e.k === 'level' ? null : combine({ k: 'level', id: lv }, Y);
   box.append(el('h3', {}, 'Average by day of week'));
   box.append(dayBars(all, refA));
-  box.append(el('p', { class: 'note' }, 'Best day: ' + (bestDay(all) || '–') + (refA ? '. Orange marks show the level average.' : '.')));
+  box.append(el('p', { class: 'note' }, 'Best day: ' + (bestDay(all) || '–') + (refA ? '. Orange marks show the class average.' : '.')));
   box.append(el('h3', {}, 'Average by month'));
   box.append(monthBars(all, refA));
   box.append(el('h3', {}, 'Day vs night'));
@@ -539,7 +539,7 @@ function pageCompare(q) {
   var mode = ['avg', 'idx', 'total'].indexOf(q.m) >= 0 ? q.m : 'avg';
   var Y = D.meta.seasons;
   root.append(el('h1', {}, 'Compare'));
-  root.append(el('p', { class: 'note' }, 'Pick up to 4: any team, league or level. Mix them freely.'));
+  root.append(el('p', { class: 'note' }, 'Pick up to 4: any team, league or class. Mix them freely.'));
   var chips = el('div', { class: 'chips' });
   list.forEach(function (e, i) {
     chips.append(el('span', { class: 'chip' }, el('i', { style: 'background:' + PALETTE[i] }), entName(e), el('button', { type: 'button', 'aria-label': 'Remove ' + entName(e), onclick: function () { setQ({ e: list.filter(function (x, j) { return j !== i; }).map(entKey).join(',') || '_' }); } }, '✕')));
@@ -582,7 +582,7 @@ function pageCompare(q) {
 }
 function pickerBox(list) {
   var box = el('div', { class: 'panel' });
-  box.append(seg([{ v: 'team', t: 'Team' }, { v: 'league', t: 'League' }, { v: 'level', t: 'Level' }], picker.kind, function (v) { picker.kind = v; picker.text = ''; render(true); }, 'Kind'));
+  box.append(seg([{ v: 'team', t: 'Team' }, { v: 'league', t: 'League' }, { v: 'level', t: 'Class' }], picker.kind, function (v) { picker.kind = v; picker.text = ''; render(true); }, 'Kind'));
   var have = list.map(entKey);
   var items = [];
   if (picker.kind === 'level') items = D.meta.levels.map(function (l) { return { v: 'level:' + l, t: 'All ' + l, s: '' }; });
@@ -610,7 +610,7 @@ function pageWins(q) {
   var root = el('div');
   root.append(el('h1', {}, 'Attendance vs wins'));
   var panel = el('div', { class: 'panel' });
-  panel.append(row('Level', seg(D.meta.levels.map(function (l) { return { v: l, t: l }; }), lv, function (v) { setQ({ lv: v, h: '' }); }, 'Level')));
+  panel.append(row('Class', seg(D.meta.levels.map(function (l) { return { v: l, t: l }; }), lv, function (v) { setQ({ lv: v, h: '' }); }, 'Class')));
   var yi = Y.indexOf(yr);
   panel.append(row('Season', [el('button', { class: 'btn', type: 'button', 'aria-label': 'Previous season', onclick: function () { setQ({ y: Y[(yi - 1 + Y.length) % Y.length] }); } }, '‹'),
     el('div', { class: 'btn', style: 'flex:1;display:grid;place-items:center;font-weight:700' }, yr + (D.meta.partial[yr] ? '*' : '')),
@@ -672,7 +672,7 @@ function pageBreakdown(q) {
   var sel = q.y && Y.indexOf(+q.y) >= 0 ? [+q.y] : Y, mode = q.m === 'idx' ? 'idx' : 'avg';
   root.append(el('h1', {}, 'Day of week & month'));
   var panel = el('div', { class: 'panel' });
-  panel.append(row('Level', seg(D.meta.levels.map(function (l) { return { v: l, t: l }; }), lv, function (v) { setQ({ lv: v, e: '' }); }, 'Level')));
+  panel.append(row('Class', seg(D.meta.levels.map(function (l) { return { v: l, t: l }; }), lv, function (v) { setQ({ lv: v, e: '' }); }, 'Class')));
   groupRows(panel, lv, e);
   panel.append(row('Season', selectEl([{ v: '', t: 'All seasons' }].concat(Y.map(function (y) { return { v: String(y), t: String(y) }; })), q.y || '', function (v) { setQ({ y: v }); }, 'Season')));
   panel.append(row('Number', seg([{ v: 'avg', t: 'Average' }, { v: 'idx', t: 'Index' }], mode, function (v) { setQ({ m: v === 'avg' ? '' : v }); }, 'Number')));
@@ -710,7 +710,7 @@ function pageAbout() {
     ['Source', 'Game attendance, scores and start times come from the MLB Stats API for regular-season games, 2022 onward. Every game in a team’s list links to its MLB page so you can check it.'],
     ['Average per game', 'Season total attendance divided by home games that have an attendance number. Postponed games are not counted in the average.'],
     ['Min–max band', 'The lowest and highest single-game crowd in the same season. A longer band means bigger swings between games.'],
-    ['Level and league averages', 'All games of the teams in that group added together, divided by their games. Teams are grouped by the league they played in that season.'],
+    ['Class and league averages', 'All games of the teams in that group added together, divided by their games. Teams are grouped by the league they played in that season.'],
     ['Index', 'The first season shown (or, for day of week and month, the group’s own overall average) is set to 100.'],
     ['Doubleheaders', 'Teams usually report one crowd for the whole day, on game 2. Game 1 has no number and is left out, so each day is counted once.'],
     ['Seasons marked *', 'The last game in the data is before September 1, so the season is still in progress.'],
