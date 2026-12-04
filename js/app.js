@@ -293,6 +293,7 @@ function setQ(patch, rerender) {
 }
 var PAGES = [
   { p: '/', t: 'Trends', s: 'by class, league, team' },
+  { p: '/rank', t: 'Attendance ranking', s: 'all teams · class · league' },
   { p: '/compare', t: 'Compare', s: 'team · league · class' },
   { p: '/wins', t: 'Attendance vs wins', s: '' },
   { p: '/breakdown', t: 'Day of week & month', s: '' },
@@ -302,7 +303,7 @@ var PAGES = [
 function render(keep) {
   var y0 = window.scrollY, h = parseHash();
   if (h.p !== '/') stopPlay();
-  var page = { '/': pageHome, '/compare': pageCompare, '/wins': pageWins, '/breakdown': pageBreakdown, '/map': pageMap, '/about': pageAbout }[h.p] || pageHome;
+  var page = { '/': pageHome, '/compare': pageCompare, '/rank': pageRank, '/wins': pageWins, '/breakdown': pageBreakdown, '/map': pageMap, '/about': pageAbout }[h.p] || pageHome;
   app.innerHTML = '';
   app.append(page(h.q));
   var links = $('#drawerLinks'); links.innerHTML = '';
@@ -601,6 +602,150 @@ function pickerBox(list) {
     });
   }
   fill(); return box;
+}
+
+
+// ---------- PAGE: Ranking ----------
+function stack(r) { r.classList.add('stack'); return r; }
+function pageRank(q) {
+  var Y = D.meta.seasons, per = q.y === 'all' || !(+q.y && Y.indexOf(+q.y) >= 0) ? (q.y ? 'all' : String(Y[Y.length - 1])) : q.y;
+  var isAll = per === 'all', yr = isAll ? null : +per;
+  var useTotal = q.m === 'total';
+  var cls = q.lv && D.meta.levels.indexOf(q.lv) >= 0 ? q.lv : 'all';
+  var root = el('div');
+  root.append(el('h1', {}, 'Attendance ranking'));
+
+  function periodAgg(e) { return isAll ? combine(e, Y) : agg(e, yr); }
+  function val(a) { return !a || !a.g ? null : useTotal ? a.t : a.t / a.g; }
+
+  // every team in the period, with the class and league it played in (latest season in the period)
+  var teams = [];
+  Object.keys(D.teams).forEach(function (id) {
+    var t = D.teams[id], a = periodAgg({ k: 'team', id: id }), v = val(a);
+    if (v == null) return;
+    var ly = yr; if (isAll) { for (var i = Y.length - 1; i >= 0; i--) { if (D.s[id] && D.s[id][Y[i]]) { ly = Y[i]; break; } } }
+    teams.push({ id: id, v: v, g: a.g, ly: ly, cls: tl(t, ly), lg: t.lg && t.lg[ly] });
+  });
+  function rankBy(keyFn) {
+    var groups = {};
+    teams.forEach(function (x) { var k = keyFn(x); (groups[k] = groups[k] || []).push(x); });
+    Object.keys(groups).forEach(function (k) {
+      groups[k].sort(function (a, b) { return b.v - a.v; });
+      groups[k].forEach(function (x, i) { x['r_' + keyFn.name] = i + 1; x['n_' + keyFn.name] = groups[k].length; });
+    });
+  }
+  function byAll() { return 'all'; } function byCls(x) { return x.cls; } function byLg(x) { return x.lg || '?'; }
+  rankBy(byAll); rankBy(byCls); rankBy(byLg);
+
+  var lgs = Object.keys(D.leagues).filter(function (id) { return teams.some(function (x) { return x.lg === id; }) && (cls === 'all' || D.leagues[id].lv === cls); })
+    .sort(function (a, b) { return D.leagues[a].n.localeCompare(D.leagues[b].n); });
+  var lg = q.lg && lgs.indexOf(q.lg) >= 0 ? q.lg : 'all';
+
+  var panel = el('div', { class: 'panel' });
+  panel.append(stack(row('Season', seg([{ v: 'all', t: 'All' }].concat(Y.map(function (y) { return { v: String(y), t: String(y) + (D.meta.partial[y] ? '*' : '') }; })), per, function (v) { setQ({ y: v }); }, 'Season'))));
+  panel.append(stack(row('Class', seg([{ v: 'all', t: 'All' }].concat(D.meta.levels.map(function (l) { return { v: l, t: l.replace('-', '\u2011') }; })), cls, function (v) { setQ({ lv: v === 'all' ? '' : v, lg: '' }); }, 'Class'))));
+  panel.append(stack(row('League', selectEl([{ v: 'all', t: 'All leagues', g: '' }].concat(lgs.map(function (id) { return { v: id, t: D.leagues[id].n + (cls === 'all' ? ' (' + D.leagues[id].lv + ')' : ''), g: '' }; })), lg, function (v) { setQ({ lg: v === 'all' ? '' : v }); }, 'League'))));
+  panel.append(stack(row('Number', seg([{ v: 'avg', t: 'Per game' }, { v: 'total', t: 'Season total' }], useTotal ? 'total' : 'avg', function (v) { setQ({ m: v === 'total' ? 'total' : '' }); }, 'Number'))));
+  var view = q.v === 'table' ? 'table' : 'bars';
+  panel.append(stack(row('View', seg([{ v: 'bars', t: 'Bars' }, { v: 'table', t: 'Table' }], view, function (v) { setQ({ v: v === 'table' ? 'table' : '' }); }, 'View'))));
+  root.append(panel);
+
+  var list = teams.filter(function (x) { return (cls === 'all' || x.cls === cls) && (lg === 'all' || x.lg === lg); })
+    .sort(function (a, b) { return b.v - a.v; });
+  var scope = lg !== 'all' ? 'league' : cls !== 'all' ? 'class' : 'all';
+  var when = isAll ? 'all ' + Y.length + ' seasons' : yr + (D.meta.partial[yr] ? '* (in progress)' : '');
+  root.append(el('p', { class: 'note' }, list.length + ' teams · ' + (useTotal ? 'season total' : 'average per game') + ' · ' + when + '. Each team shows its rank among all ' + teams.length + ' teams, in its class and in its league. Tap a team for its page.'));
+  if (isAll) root.append(el('p', { class: 'note' }, 'With “All”, a team is grouped by the class and league of the latest season it played in the period.' + (useTotal ? ' Season totals add every season, so teams with fewer seasons rank lower.' : '')));
+  else if (useTotal) root.append(el('p', { class: 'note' }, 'Season total depends on how many home games were played, so per game is the fairer comparison.'));
+
+  var CC = { 'AAA': PALETTE[0], 'AA': PALETTE[1], 'High-A': PALETTE[2], 'Single-A': PALETTE[3] };
+  var selSet = {}; list.forEach(function (x) { selSet[x.id] = 1; });
+
+  // dot plot: every team is a dot, one lane per class; the selection is bright, the rest faded
+  (function () {
+    var th = theme(), W = 360, L = 58, R = 12, T = 8, laneH = 34, lanes = D.meta.levels, H = T + lanes.length * laneH + 30;
+    var mx = Math.max.apply(null, teams.map(function (x) { return x.v; })), step = niceStep(mx * 1.05 / 4), xmax = Math.ceil(mx * 1.05 / step) * step;
+    function X(v) { return L + v / xmax * (W - L - R); }
+    var sv = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" role="img" aria-label="Every team as a dot, grouped by class, with the selected teams highlighted"><rect width="' + W + '" height="' + H + '" fill="' + th.bg + '"/>';
+    for (var v = 0; v <= xmax + 1e-6; v += step) sv += '<line x1="' + X(v) + '" x2="' + X(v) + '" y1="' + T + '" y2="' + (H - 24) + '" stroke="' + th.line + '"/><text x="' + X(v) + '" y="' + (H - 9) + '" text-anchor="middle" font-size="10.5" fill="' + th.muted + '">' + fmtK(v) + '</text>';
+    lanes.forEach(function (l, li) {
+      var cy = T + li * laneH + laneH / 2;
+      sv += '<text x="' + (L - 8) + '" y="' + (cy + 4) + '" text-anchor="end" font-size="11.5" font-weight="600" fill="' + CC[l] + '">' + l + '</text>';
+      var inLane = teams.filter(function (x) { return x.cls === l; }).sort(function (a, b) { return a.v - b.v; });
+      inLane.forEach(function (x, i) {
+        var on = selSet[x.id], jy = ((i % 4) - 1.5) * 4.6;
+        sv += '<circle cx="' + X(x.v) + '" cy="' + (cy + jy) + '" r="' + (on ? 3.6 : 2.8) + '" fill="' + (on ? CC[l] : th.muted) + '" opacity="' + (on ? 0.95 : 0.28) + '"/>';
+      });
+      if (inLane.length) {
+        var m = inLane.reduce(function (a, x) { return a + x.v; }, 0) / inLane.length;
+        sv += '<line x1="' + X(m) + '" x2="' + X(m) + '" y1="' + (cy - 13) + '" y2="' + (cy + 13) + '" stroke="' + th.text + '" stroke-width="1.6" stroke-dasharray="3 2"/>';
+      }
+    });
+    sv += '</svg>';
+    var box = el('div', { class: 'chart' }); box.innerHTML = sv;
+    root.append(el('h3', {}, 'Where every team sits'));
+    root.append(box);
+    root.append(el('p', { class: 'note' }, 'Each dot is a team, grouped by class. Bright dots are the teams in your selection, faded dots are the rest. The dashed line is the class average. Dots further right draw bigger crowds.'));
+  })();
+
+  // sticky summary: stays on screen while the list scrolls
+  var sel = [isAll ? 'All seasons' : String(yr), cls === 'all' ? 'All classes' : cls, lg === 'all' ? 'All leagues' : D.leagues[lg].n, useTotal ? 'Season total' : 'Per game'];
+  root.append(el('div', { class: 'sfbar' },
+    el('div', { class: 'sfsum' }, sel.map(function (t) { return el('span', { class: 'pill' }, t); })),
+    el('button', { class: 'btn', type: 'button', onclick: function () { window.scrollTo({ top: 0, behavior: 'smooth' }); } }, 'Filters ↑')));
+  root.append(el('h3', {}, 'Ranking: ' + (scope === 'league' ? 'in ' + D.leagues[lg].n : scope === 'class' ? 'in ' + cls : 'all teams')));
+
+  if (view === 'bars') {
+    var vmax = Math.max.apply(null, list.map(function (x) { return x.v; }).concat([1]));
+    var wrap = el('div', { class: 'bars' });
+    list.forEach(function (x, i) {
+      var lgName = x.lg && D.leagues[x.lg] ? D.leagues[x.lg].n : '';
+      function chip(lbl, r, n, on) { return el('span', { class: 'rc' + (on ? ' on' : '') }, lbl + ' ', el('b', {}, '#' + r), '/' + n); }
+      wrap.append(el('a', { class: 'brow', href: '#/?lv=' + encodeURIComponent(x.cls) + '&e=' + encodeURIComponent('team:' + x.id) },
+        el('div', { class: 'bn' }, String(i + 1)),
+        el('div', { class: 'bm' },
+          el('div', { class: 'bt' }, el('span', { class: 'bname' }, D.teams[x.id].n), el('b', {}, fmt(x.v))),
+          el('div', { class: 'bbar' }, el('i', { style: 'width:' + Math.max(1.5, x.v / vmax * 100) + '%;background:' + CC[x.cls] })),
+          el('div', { class: 'bsub' }, x.cls + (lgName ? ' · ' + lgName : '')),
+          el('div', { class: 'bchips' }, chip('All', x.r_byAll, x.n_byAll, scope === 'all'), chip('Class', x.r_byCls, x.n_byCls, scope === 'class'), chip('League', x.r_byLg, x.n_byLg, scope === 'league')))));
+    });
+    root.append(wrap);
+  } else {
+    var tb = el('table', { class: 'rank' });
+    tb.innerHTML = '<thead><tr><th>Team</th><th>' + (useTotal ? 'Total' : 'Avg') + '</th><th class="' + (scope === 'all' ? 'hl' : '') + '">All</th><th class="' + (scope === 'class' ? 'hl' : '') + '">Class</th><th class="' + (scope === 'league' ? 'hl' : '') + '">League</th></tr></thead>';
+    var tbd = el('tbody');
+    function rc(r, n, on) { return el('td', { class: 'rk' + (on ? ' hl' : '') }, el('b', {}, '#' + r), el('small', {}, '/' + n)); }
+    list.forEach(function (x) {
+      var lgName = x.lg && D.leagues[x.lg] ? D.leagues[x.lg].n : '';
+      tbd.append(el('tr', {},
+        el('td', {}, el('a', { href: '#/?lv=' + encodeURIComponent(x.cls) + '&e=' + encodeURIComponent('team:' + x.id) }, D.teams[x.id].n), el('small', { class: 'sub2' }, x.cls + (lgName ? ' · ' + lgName : ''))),
+        el('td', {}, fmt(x.v)),
+        rc(x.r_byAll, x.n_byAll, scope === 'all'), rc(x.r_byCls, x.n_byCls, scope === 'class'), rc(x.r_byLg, x.n_byLg, scope === 'league')));
+    });
+    tb.append(tbd);
+    root.append(el('div', { class: 'games' }, tb));
+  }
+
+  // classes and leagues themselves
+  var groups = [];
+  D.meta.levels.forEach(function (l) { var v = val(periodAgg({ k: 'level', id: l })); if (v != null) groups.push({ n: 'All ' + l, tag: 'Class', v: v }); });
+  var gl = el('div', { class: 'rl' });
+  function bars(items, head) {
+    var mx = Math.max.apply(null, items.map(function (x) { return x.v; }).concat([1]));
+    var box = el('div', {}, el('h3', {}, head));
+    items.sort(function (a, b) { return b.v - a.v; }).forEach(function (x, i) {
+      box.append(el('div', { class: 'rr' },
+        el('div', { class: 'rt' }, el('span', {}, (i + 1) + '. ' + x.n, x.tag ? el('small', {}, ' ' + x.tag) : null), el('b', {}, fmt(x.v))),
+        el('div', { class: 'rbar', style: 'width:' + Math.max(2, x.v / mx * 100) + '%' })));
+    });
+    return box;
+  }
+  var lgItems = Object.keys(D.leagues).filter(function (id) { return cls === 'all' || D.leagues[id].lv === cls; }).map(function (id) {
+    var v = val(periodAgg({ k: 'league', id: id })); return v == null ? null : { n: D.leagues[id].n, tag: D.leagues[id].lv, v: v };
+  }).filter(Boolean);
+  root.append(bars(groups, 'Classes'));
+  root.append(bars(lgItems, 'Leagues' + (cls === 'all' ? '' : ' in ' + cls)));
+  return root;
 }
 
 // ---------- PAGE: Wins ----------
