@@ -1,0 +1,617 @@
+{
+"buffalo-bisons": {
+"city": "Buffalo, NY",
+"lat": 42.8865,
+"lon": -78.8784
+},
+"worcester-red-sox": {
+"city": "Worcester, MA",
+"lat": 42.2626,
+"lon": -71.8023
+},
+"reno-aces": {
+"city": "Reno, NV",
+"lat": 39.5296,
+"lon": -119.8138
+},
+"lehigh-valley-ironpigs": {
+"city": "Allentown, PA",
+"lat": 40.6084,
+"lon": -75.4902
+},
+"indianapolis-indians": {
+"city": "Indianapolis, IN",
+"lat": 39.7684,
+"lon": -86.158
+},
+"charlotte-knights": {
+"city": "Charlotte, NC",
+"lat": 35.2271,
+"lon": -80.8431
+},
+"gwinnett-stripers": {
+"city": "Gwinnett, GA",
+"lat": 33.9526,
+"lon": -83.988
+},
+"jacksonville-jumbo-shrimp": {
+"city": "Jacksonville, FL",
+"lat": 30.3322,
+"lon": -81.6556
+},
+"louisville-bats": {
+"city": "Louisville, KY",
+"lat": 38.2542,
+"lon": -85.7594
+},
+"oklahoma-city-comets": {
+"city": "Oklahoma City, OK",
+"lat": 35.4676,
+"lon": -97.5164
+},
+"sugar-land-space-cowboys": {
+"city": "Sugar Land, TX",
+"lat": 29.6197,
+"lon": -95.635
+},
+"iowa-cubs": {
+"city": "Des Moines, IA",
+"lat": 41.6005,
+"lon": -93.6091
+},
+"sacramento-river-cats": {
+"city": "Sacramento, CA",
+"lat": 38.5816,
+"lon": -121.4944
+},
+"las-vegas-aviators": {
+"city": "Las Vegas, NV",
+"lat": 36.175,
+"lon": -115.1372
+},
+"norfolk-tides": {
+"city": "Norfolk, VA",
+"lat": 36.8468,
+"lon": -76.2852
+},
+"columbus-clippers": {
+"city": "Columbus, OH",
+"lat": 39.9612,
+"lon": -82.9988
+},
+"durham-bulls": {
+"city": "Durham, NC",
+"lat": 35.994,
+"lon": -78.8986
+},
+"omaha-storm-chasers": {
+"city": "Papillion, NE",
+"lat": 41.1544,
+"lon": -96.0422
+},
+"nashville-sounds": {
+"city": "Nashville, TN",
+"lat": 36.1659,
+"lon": -86.7844
+},
+"st-paul-saints": {
+"city": "St. Paul, MN",
+"lat": 44.9537,
+"lon": -93.09
+},
+"round-rock-express": {
+"city": "Round Rock, TX",
+"lat": 30.5083,
+"lon": -97.6789
+},
+"memphis-redbirds": {
+"city": "Memphis, TN",
+"lat": 35.1495,
+"lon": -90.049
+},
+"salt-lake-bees": {
+"city": "Salt Lake City, UT",
+"lat": 40.7608,
+"lon": -111.8911
+},
+"albuquerque-isotopes": {
+"city": "Albuquerque, NM",
+"lat": 35.0845,
+"lon": -106.6511
+},
+"tacoma-rainiers": {
+"city": "Tacoma, WA",
+"lat": 47.2529,
+"lon": -122.4443
+},
+"rochester-red-wings": {
+"city": "Rochester, NY",
+"lat": 43.1548,
+"lon": -77.6156
+},
+"syracuse-mets": {
+"city": "Syracuse, NY",
+"lat": 43.0481,
+"lon": -76.1474
+},
+"toledo-mud-hens": {
+"city": "Toledo, OH",
+"lat": 41.6639,
+"lon": -83.5552
+},
+"el-paso-chihuahuas": {
+"city": "El Paso, TX",
+"lat": 31.7587,
+"lon": -106.4869
+},
+"scranton-wilkes-barre-railriders": {
+"city": "Scranton, PA",
+"lat": 41.4092,
+"lon": -75.6649
+},
+"altoona-curve": {
+"city": "Altoona, PA",
+"lat": 40.5187,
+"lon": -78.3947
+},
+"akron-rubberducks": {
+"city": "Akron, OH",
+"lat": 41.0814,
+"lon": -81.519
+},
+"hartford-yard-goats": {
+"city": "Hartford, CT",
+"lat": 41.7637,
+"lon": -72.6851
+},
+"tulsa-drillers": {
+"city": "Tulsa, OK",
+"lat": 36.154,
+"lon": -95.9928
+},
+"corpus-christi-hooks": {
+"city": "Corpus Christi, TX",
+"lat": 27.8006,
+"lon": -97.3964
+},
+"wichita-wind-surge": {
+"city": "Wichita, KS",
+"lat": 37.6922,
+"lon": -97.3375
+},
+"midland-rockhounds": {
+"city": "Midland, TX",
+"lat": 31.9974,
+"lon": -102.0779
+},
+"new-hampshire-fisher-cats": {
+"city": "Manchester, NH",
+"lat": 42.9956,
+"lon": -71.4548
+},
+"erie-seawolves": {
+"city": "Erie, PA",
+"lat": 42.1292,
+"lon": -80.0851
+},
+"somerset-patriots": {
+"city": "Bridgewater, NJ",
+"lat": 40.594,
+"lon": -74.6049
+},
+"knoxville-smokies": {
+"city": "Knoxville, TN",
+"lat": 35.9606,
+"lon": -83.9207
+},
+"pensacola-blue-wahoos": {
+"city": "Pensacola, FL",
+"lat": 30.4213,
+"lon": -87.2169
+},
+"columbus-clingstones": {
+"city": "Columbus, GA",
+"lat": 32.461,
+"lon": -84.9877
+},
+"rocket-city-trash-pandas": {
+"city": "Madison, AL",
+"lat": 34.6993,
+"lon": -86.7483
+},
+"amarillo-sod-poodles": {
+"city": "Amarillo, TX",
+"lat": 35.222,
+"lon": -101.8313
+},
+"portland-sea-dogs": {
+"city": "Portland, ME",
+"lat": 43.6574,
+"lon": -70.2589
+},
+"harrisburg-senators": {
+"city": "Harrisburg, PA",
+"lat": 40.2737,
+"lon": -76.8844
+},
+"chesapeake-baysox": {
+"city": "Bowie, MD",
+"lat": 38.9428,
+"lon": -76.7303
+},
+"reading-fightin-phils": {
+"city": "Reading, PA",
+"lat": 40.3357,
+"lon": -75.9269
+},
+"montgomery-biscuits": {
+"city": "Montgomery, AL",
+"lat": 32.3668,
+"lon": -86.3
+},
+"richmond-flying-squirrels": {
+"city": "Richmond, VA",
+"lat": 37.5538,
+"lon": -77.4603
+},
+"arkansas-travelers": {
+"city": "North Little Rock, AR",
+"lat": 34.7695,
+"lon": -92.2671
+},
+"springfield-cardinals": {
+"city": "Springfield, MO",
+"lat": 37.2153,
+"lon": -93.2982
+},
+"frisco-roughriders": {
+"city": "Frisco, TX",
+"lat": 33.1507,
+"lon": -96.8236
+},
+"biloxi-shuckers": {
+"city": "Biloxi, MS",
+"lat": 30.396,
+"lon": -88.8853
+},
+"birmingham-barons": {
+"city": "Birmingham, AL",
+"lat": 33.5207,
+"lon": -86.8025
+},
+"san-antonio-missions": {
+"city": "San Antonio, TX",
+"lat": 29.4241,
+"lon": -98.4936
+},
+"northwest-arkansas-naturals": {
+"city": "Springdale, AR",
+"lat": 36.1867,
+"lon": -94.1288
+},
+"binghamton-rumble-ponies": {
+"city": "Binghamton, NY",
+"lat": 42.0987,
+"lon": -75.918
+},
+"chattanooga-lookouts": {
+"city": "Chattanooga, TN",
+"lat": 35.0456,
+"lon": -85.3097
+},
+"lansing-lugnuts": {
+"city": "Lansing, MI",
+"lat": 42.7325,
+"lon": -84.5555
+},
+"lake-county-captains": {
+"city": "Eastlake, OH",
+"lat": 41.6539,
+"lon": -81.451
+},
+"greenville-drive": {
+"city": "Greenville, SC",
+"lat": 34.8526,
+"lon": -82.394
+},
+"rome-emperors": {
+"city": "Rome, GA",
+"lat": 34.257,
+"lon": -85.1647
+},
+"wisconsin-timber-rattlers": {
+"city": "Appleton, WI",
+"lat": 44.2619,
+"lon": -88.4154
+},
+"great-lakes-loons": {
+"city": "Midland, MI",
+"lat": 43.6156,
+"lon": -84.2472
+},
+"wilmington-blue-rocks": {
+"city": "Wilmington, DE",
+"lat": 39.746,
+"lon": -75.5466
+},
+"brooklyn-cyclones": {
+"city": "Brooklyn, NY",
+"lat": 40.6501,
+"lon": -73.9496
+},
+"cedar-rapids-kernels": {
+"city": "Cedar Rapids, IA",
+"lat": 42.0083,
+"lon": -91.6441
+},
+"hub-city-spartanburgers": {
+"city": "Spartanburg, SC",
+"lat": 34.9496,
+"lon": -81.9321
+},
+"bowling-green-hot-rods": {
+"city": "Bowling Green, KY",
+"lat": 36.9903,
+"lon": -86.4436
+},
+"tri-city-dust-devils": {
+"city": "Pasco, WA",
+"lat": 46.2396,
+"lon": -119.1006
+},
+"eugene-emeralds": {
+"city": "Eugene, OR",
+"lat": 44.0521,
+"lon": -123.0867
+},
+"spokane-indians": {
+"city": "Spokane, WA",
+"lat": 47.6597,
+"lon": -117.4291
+},
+"south-bend-cubs": {
+"city": "South Bend, IN",
+"lat": 41.6834,
+"lon": -86.25
+},
+"winston-salem-dash": {
+"city": "Winston-Salem, NC",
+"lat": 36.0999,
+"lon": -80.2442
+},
+"greensboro-grasshoppers": {
+"city": "Greensboro, NC",
+"lat": 36.0726,
+"lon": -79.792
+},
+"jersey-shore-blueclaws": {
+"city": "Lakewood, NJ",
+"lat": 40.0979,
+"lon": -74.2179
+},
+"hudson-valley-renegades": {
+"city": "Wappingers Falls, NY",
+"lat": 41.5965,
+"lon": -73.9102
+},
+"west-michigan-whitecaps": {
+"city": "Comstock Park, MI",
+"lat": 43.0336,
+"lon": -85.6742
+},
+"fort-wayne-tincaps": {
+"city": "Fort Wayne, IN",
+"lat": 41.1306,
+"lon": -85.1289
+},
+"dayton-dragons": {
+"city": "Dayton, OH",
+"lat": 39.7589,
+"lon": -84.1916
+},
+"beloit-sky-carp": {
+"city": "Beloit, WI",
+"lat": 42.5084,
+"lon": -89.0318
+},
+"quad-cities-river-bandits": {
+"city": "Davenport, IA",
+"lat": 41.5236,
+"lon": -90.5776
+},
+"peoria-chiefs": {
+"city": "Peoria, IL",
+"lat": 40.6936,
+"lon": -89.589
+},
+"hillsboro-hops": {
+"city": "Hillsboro, OR",
+"lat": 45.5229,
+"lon": -122.9898
+},
+"everett-aquasox": {
+"city": "Everett, WA",
+"lat": 47.979,
+"lon": -122.2021
+},
+"vancouver-canadians": {
+"city": "Vancouver, BC",
+"lat": 49.2827,
+"lon": -123.1207
+},
+"frederick-keys": {
+"city": "Frederick, MD",
+"lat": 39.4143,
+"lon": -77.4105
+},
+"palm-beach-cardinals": {
+"city": "Jupiter, FL",
+"lat": 26.9342,
+"lon": -80.2
+},
+"daytona-tortugas": {
+"city": "Daytona Beach, FL",
+"lat": 29.2108,
+"lon": -81.0228
+},
+"salem-ridgeyaks": {
+"city": "Salem, VA",
+"lat": 37.2935,
+"lon": -80.0548
+},
+"kannapolis-cannon-ballers": {
+"city": "Kannapolis, NC",
+"lat": 35.4874,
+"lon": -80.6217
+},
+"hickory-crawdads": {
+"city": "Hickory, NC",
+"lat": 35.7332,
+"lon": -81.3412
+},
+"rancho-cucamonga-quakes": {
+"city": "Rancho Cucamonga, CA",
+"lat": 34.1064,
+"lon": -117.5931
+},
+"ontario-tower-buzzers": {
+"city": "Ontario, CA",
+"lat": 34.0633,
+"lon": -117.6509
+},
+"stockton-ports": {
+"city": "Stockton, CA",
+"lat": 37.9577,
+"lon": -121.2908
+},
+"dunedin-blue-jays": {
+"city": "Dunedin, FL",
+"lat": 28.0199,
+"lon": -82.7732
+},
+"fort-myers-mighty-mussels": {
+"city": "Fort Myers, FL",
+"lat": 26.6217,
+"lon": -81.8406
+},
+"tampa-tarpons": {
+"city": "Tampa, FL",
+"lat": 27.9475,
+"lon": -82.4584
+},
+"fredericksburg-nationals": {
+"city": "Fredericksburg, VA",
+"lat": 38.3032,
+"lon": -77.4605
+},
+"charleston-riverdogs": {
+"city": "Charleston, SC",
+"lat": 32.7763,
+"lon": -79.9327
+},
+"fayetteville-woodpeckers": {
+"city": "Fayetteville, NC",
+"lat": 35.0527,
+"lon": -78.8784
+},
+"visalia-rawhide": {
+"city": "Visalia, CA",
+"lat": 36.3302,
+"lon": -119.2921
+},
+"bradenton-marauders": {
+"city": "Bradenton, FL",
+"lat": 27.4989,
+"lon": -82.5748
+},
+"st-lucie-mets": {
+"city": "Port St. Lucie, FL",
+"lat": 27.273,
+"lon": -80.3582
+},
+"hill-city-howlers": {
+"city": "Lynchburg, VA",
+"lat": 37.4138,
+"lon": -79.1423
+},
+"jupiter-hammerheads": {
+"city": "Jupiter, FL",
+"lat": 26.9342,
+"lon": -80.0942
+},
+"lakeland-flying-tigers": {
+"city": "Lakeland, FL",
+"lat": 28.0395,
+"lon": -81.9498
+},
+"clearwater-threshers": {
+"city": "Clearwater, FL",
+"lat": 27.9658,
+"lon": -82.8001
+},
+"delmarva-shorebirds": {
+"city": "Salisbury, MD",
+"lat": 38.3607,
+"lon": -75.5994
+},
+"columbia-fireflies": {
+"city": "Columbia, SC",
+"lat": 34.0007,
+"lon": -81.0348
+},
+"san-jose-giants": {
+"city": "San Jose, CA",
+"lat": 37.3394,
+"lon": -121.895
+},
+"lake-elsinore-storm": {
+"city": "Lake Elsinore, CA",
+"lat": 33.6681,
+"lon": -117.3273
+},
+"inland-empire-66ers": {
+"city": "San Bernardino, CA",
+"lat": 34.1083,
+"lon": -117.2898
+},
+"fresno-grizzlies": {
+"city": "Fresno, CA",
+"lat": 36.7477,
+"lon": -119.7724
+},
+"wilson-warbirds": {
+"city": "Wilson, NC",
+"lat": 35.7213,
+"lon": -77.9155
+},
+"myrtle-beach-pelicans": {
+"city": "Myrtle Beach, SC",
+"lat": 33.6891,
+"lon": -78.8867
+},
+"augusta-greenjackets": {
+"city": "Augusta, GA",
+"lat": 33.471,
+"lon": -81.9748
+},
+"asheville-tourists": {
+"city": "Asheville, NC",
+"lat": 35.6009,
+"lon": -82.554
+},
+"aberdeen-ironbirds": {
+"city": "Aberdeen, MD",
+"lat": 39.5096,
+"lon": -76.1641
+},
+"modesto-nuts": {
+"city": "Modesto, CA",
+"lat": 37.6391,
+"lon": -120.9969
+},
+"down-east-wood-ducks": {
+"city": "Kinston, NC",
+"lat": 35.2627,
+"lon": -77.5816
+}
+}

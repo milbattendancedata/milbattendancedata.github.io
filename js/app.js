@@ -297,7 +297,7 @@ var PAGES = [
   { p: '/compare', t: 'Compare', s: 'team · league · class' },
   { p: '/wins', t: 'Attendance vs wins', s: '' },
   { p: '/breakdown', t: 'Day of week & month', s: '' },
-  { p: '/map', t: 'Ballpark map', s: 'coming next' },
+  { p: '/map', t: 'Ballpark map', s: 'where every team plays' },
   { p: '/about', t: 'Data notes', s: '' }
 ];
 function render(keep) {
@@ -605,6 +605,57 @@ function pickerBox(list) {
 }
 
 
+// ---------- US map (ballpark dots) ----------
+var usmapCache = null;
+function loadMap(cb) {
+  if (usmapCache) return cb(usmapCache);
+  fetch('data/usmap.json').then(function (r) { return r.json(); }).then(function (m) { usmapCache = m; cb(m); }).catch(function () { cb(null); });
+}
+var CLASS_COLOR = { 'AAA': PALETTE[0], 'AA': PALETTE[1], 'High-A': PALETTE[2], 'Single-A': PALETTE[3] };
+// items: [{ id, cls, on, r }]; draws land, state borders and one dot per team. Tap a dot to read it.
+function usMapBox(items, onPick) {
+  var box = el('div', { class: 'chart usmap' });
+  loadMap(function (m) {
+    if (!m) { box.textContent = 'Could not load the map.'; return; }
+    var th = theme(), s = '<svg viewBox="0 0 ' + m.w + ' ' + m.h + '" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" role="img" aria-label="Map of the United States with one dot per ballpark, colored by class"><rect width="' + m.w + '" height="' + m.h + '" fill="' + th.bg + '"/>';
+    s += '<path d="' + m.land + '" fill="' + th.card + '"/><path d="' + m.borders + '" fill="none" stroke="' + th.line + '" stroke-width="1.2"/>';
+    var pts = items.filter(function (x) { return m.pts[x.id]; });
+    pts.sort(function (a, b) { return (a.on ? 1 : 0) - (b.on ? 1 : 0) || b.r - a.r; });
+    pts.forEach(function (x) {
+      var p = m.pts[x.id];
+      s += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + x.r + '" fill="' + (x.on ? (x.col || CLASS_COLOR[x.cls]) : th.muted) + '" fill-opacity="' + (x.on ? 0.88 : 0.3) + '" stroke="' + th.bg + '" stroke-width="1.4"/>';
+    });
+    s += '</svg>'; box.innerHTML = s;
+    var svg = box.firstChild;
+    function pick(ev) {
+      var r = svg.getBoundingClientRect(), k = m.w / r.width, x = (ev.clientX - r.left) * k, y = (ev.clientY - r.top) * k, best = null, bd = 1e9;
+      pts.forEach(function (it) { var p = m.pts[it.id], d = Math.hypot(p[0] - x, p[1] - y); if (d < bd) { bd = d; best = it; } });
+      if (best && bd < 30 * (m.w / 960)) onPick(best, m.pts[best.id]); 
+    }
+    svg.addEventListener('click', pick);
+  });
+  return box;
+}
+var LG_MIX = [0, 0.38, 0.62];
+function mixWhite(hex, t) { var n = parseInt(hex.slice(1), 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function (v) { return Math.round(v + (255 - v) * t); }); return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join(''); }
+function classLeagues(cls) { return Object.keys(D.leagues).filter(function (k) { return D.leagues[k].lv === cls; }).sort(); }
+// darker = first league (alphabetical) in the class, lighter shades for the others
+function lgColor(cls, lg) { var i = Math.max(0, classLeagues(cls).indexOf(lg)); return mixWhite(CLASS_COLOR[cls] || '#888888', LG_MIX[Math.min(i, 2)]); }
+function lgOfTeam(id, y) { var t = D.teams[id]; return t && t.lg ? (t.lg[y] || t.lg[Object.keys(t.lg).pop()]) : null; }
+function leagueLegend(only) {
+  var w = el('div', { class: 'lglegend' });
+  D.meta.levels.forEach(function (l) {
+    if (only && only !== 'all' && only !== l) return;
+    var r = el('div', { class: 'lgrow' }, el('b', { style: 'color:' + CLASS_COLOR[l] }, l));
+    classLeagues(l).forEach(function (k) { r.append(el('span', {}, el('i', { style: 'background:' + lgColor(l, k) }), D.leagues[k].n.replace(' League', ''))); });
+    w.append(r);
+  });
+  return w;
+}
+function classLegend() {
+  return el('div', { class: 'legend' }, D.meta.levels.map(function (l) { return el('span', {}, el('i', { style: 'background:' + CLASS_COLOR[l] }), l); }));
+}
+
 // ---------- PAGE: Ranking ----------
 function stack(r) { r.classList.add('stack'); return r; }
 function pageRank(q) {
@@ -674,7 +725,7 @@ function pageRank(q) {
       var inLane = teams.filter(function (x) { return x.cls === l; }).sort(function (a, b) { return a.v - b.v; });
       inLane.forEach(function (x, i) {
         var on = selSet[x.id], jy = ((i % 4) - 1.5) * 4.6;
-        sv += '<circle cx="' + X(x.v) + '" cy="' + (cy + jy) + '" r="' + (on ? 3.6 : 2.8) + '" fill="' + (on ? CC[l] : th.muted) + '" opacity="' + (on ? 0.95 : 0.28) + '"/>';
+        sv += '<circle cx="' + X(x.v) + '" cy="' + (cy + jy) + '" r="' + (on ? 3.6 : 2.8) + '" fill="' + (on ? lgColor(l, x.lg || lgOfTeam(x.id, x.ly)) : th.muted) + '" opacity="' + (on ? 0.95 : 0.28) + '"/>';
       });
       if (inLane.length) {
         var m = inLane.reduce(function (a, x) { return a + x.v; }, 0) / inLane.length;
@@ -685,7 +736,22 @@ function pageRank(q) {
     var box = el('div', { class: 'chart' }); box.innerHTML = sv;
     root.append(el('h3', {}, 'Where every team sits'));
     root.append(box);
+    root.append(leagueLegend());
     root.append(el('p', { class: 'note' }, 'Each dot is a team, grouped by class. Bright dots are the teams in your selection, faded dots are the rest. The dashed line is the class average. Dots further right draw bigger crowds.'));
+  })();
+
+  // the same dots on a US map
+  (function () {
+    var rd = el('div', { class: 'readout', style: 'min-height:46px' }, el('div', { class: 'sub' }, 'Tap a dot to see the ballpark.'));
+    root.append(el('h3', {}, 'Where they play'));
+    root.append(usMapBox(teams.map(function (x) { return { id: x.id, cls: x.cls, col: lgColor(x.cls, x.lg || lgOfTeam(x.id, x.ly)), on: !!selSet[x.id], r: selSet[x.id] ? 11 : 6.5, v: x.v, x: x }; }), function (it, p) {
+      var x = it.x;
+      rd.innerHTML = ''; rd.append(el('a', { href: '#/?lv=' + encodeURIComponent(x.cls) + '&e=' + encodeURIComponent('team:' + x.id), style: 'font-weight:700;font-size:17px' }, D.teams[x.id].n),
+        el('div', { class: 'sub' }, p[2] + ' · ' + x.cls + ' · ' + fmt(x.v) + (useTotal ? ' total' : ' per game') + ' · #' + x.r_byAll + ' of ' + x.n_byAll));
+    }));
+    root.append(leagueLegend());
+    root.append(rd);
+    root.append(el('p', { class: 'note' }, 'Bright dots are the teams in your selection. Color shows the class, and the shade shows the league within it. Faded dots are the rest.'));
   })();
 
   // sticky summary: stays on screen while the list scrolls
@@ -840,12 +906,38 @@ function pageBreakdown(q) {
 }
 
 // ---------- PAGE: Map (placeholder) / About ----------
-function pageMap() {
+function pageMap(q) {
+  var Y = D.meta.seasons, isAll = q.y === 'all', yr = isAll ? null : (+q.y && Y.indexOf(+q.y) >= 0 ? +q.y : Y[Y.length - 1]);
+  var cls = q.lv && D.meta.levels.indexOf(q.lv) >= 0 ? q.lv : 'all', sized = q.sz !== 'same';
   var r = el('div');
-  r.append(el('h1', {}, 'Ballpark neighborhood map'));
-  r.append(el('div', { class: 'soon' },
-    el('p', {}, 'Coming next: pick a ballpark and a radius (5, 10, 25 or 50 miles) and see how many people live within it, using US Census 2020 data, next to the team’s average crowd.'),
-    el('p', { class: 'note' }, 'This needs each ballpark’s coordinates and a Census population file. Canadian parks will use a different official source.')));
+  r.append(el('h1', {}, 'Ballpark map'));
+  var panel = el('div', { class: 'panel' });
+  panel.append(stack(row('Season', seg([{ v: 'all', t: 'All' }].concat(Y.map(function (y) { return { v: String(y), t: String(y) + (D.meta.partial[y] ? '*' : '') }; })), isAll ? 'all' : String(yr), function (v) { setQ({ y: v === String(Y[Y.length - 1]) ? '' : v }); }, 'Season'))));
+  panel.append(stack(row('Class', seg([{ v: 'all', t: 'All' }].concat(D.meta.levels.map(function (l) { return { v: l, t: l.replace('-', '‑') }; })), cls, function (v) { setQ({ lv: v === 'all' ? '' : v }); }, 'Class'))));
+  panel.append(stack(row('Dot size', seg([{ v: 'crowd', t: 'Average crowd' }, { v: 'same', t: 'All the same' }], sized ? 'crowd' : 'same', function (v) { setQ({ sz: v === 'same' ? 'same' : '' }); }, 'Dot size'))));
+  r.append(panel);
+
+  var teams = [];
+  Object.keys(D.teams).forEach(function (id) {
+    var e = { k: 'team', id: id }, a = isAll ? combine(e, Y) : agg(e, yr);
+    if (!a.g) return;
+    var ly = yr; if (isAll) { for (var i = Y.length - 1; i >= 0; i--) { if (D.s[id] && D.s[id][Y[i]]) { ly = Y[i]; break; } } }
+    teams.push({ id: id, v: a.t / a.g, cls: tl(D.teams[id], ly), ly: ly });
+  });
+  var vmax = Math.max.apply(null, teams.map(function (x) { return x.v; }).concat([1]));
+  var items = teams.map(function (x) { return { id: x.id, cls: x.cls, col: lgColor(x.cls, lgOfTeam(x.id, x.ly)), on: cls === 'all' || x.cls === cls, r: sized ? 6 + 12 * Math.sqrt(x.v / vmax) : 9, x: x }; });
+  var rd = el('div', { class: 'readout', style: 'min-height:46px' }, el('div', { class: 'sub' }, 'Tap a dot to see the ballpark.'));
+  var box = usMapBox(items, function (it, p) {
+    var x = it.x;
+    rd.innerHTML = ''; rd.append(el('a', { href: '#/?lv=' + encodeURIComponent(x.cls) + '&e=' + encodeURIComponent('team:' + x.id), style: 'font-weight:700;font-size:17px' }, D.teams[x.id].n),
+      el('div', { class: 'sub' }, p[2] + (D.teams[x.id].v ? ' · ' + D.teams[x.id].v : '') + ' · ' + x.cls + ' · ' + fmt(x.v) + ' per game'));
+  });
+  r.append(box, leagueLegend(cls), rd);
+  r.append(el('p', { class: 'note' }, teams.filter(function (x) { return cls === 'all' || x.cls === cls; }).length + ' ballparks · ' + (isAll ? 'all seasons' : yr + (D.meta.partial[yr] ? '* (in progress)' : '')) + (sized ? ' · bigger dot = bigger average crowd' : '') + '. Vancouver sits just above the Washington border.'));
+  r.append(el('div', { class: 'opts' }, el('button', { class: 'btn', type: 'button', onclick: function () {
+    var svg = box.querySelector('svg'); if (svg) saveImage(svg, 'MiLB ballparks', (cls === 'all' ? 'All classes' : cls) + ', ' + (isAll ? 'all seasons' : yr) + (sized ? ', dot size = average crowd' : ''), 'milb-map');
+  } }, 'Save image')));
+  r.append(el('p', { class: 'note' }, 'Coming next: population living within 5, 10, 25 or 50 miles of each ballpark (US Census 2020), next to the average crowd.'));
   return r;
 }
 function pageAbout() {
